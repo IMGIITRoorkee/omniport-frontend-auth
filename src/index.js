@@ -4,6 +4,7 @@ import { connect } from 'react-redux'
 import { Switch, Route, Redirect } from 'react-router-dom'
 import { store } from 'core'
 
+import { ServerBusy } from 'formula_one'
 import { whoami } from 'services/auth/src/actions'
 
 import { App } from './components/app'
@@ -15,6 +16,7 @@ import { getLogoutUrl } from './urls'
 const mapStateToProps = () => {
   return {
     isLoggedIn: store.getState().user.isAuthenticated,
+    serverBusy: store.getState().user.serverBusy,
   }
 }
 @connect(
@@ -27,9 +29,10 @@ export default class AuthRouter extends Component {
   }
 
   render() {
-    const { match, isLoggedIn } = this.props
+    const { match, isLoggedIn, serverBusy } = this.props
     if (isLoggedIn === response.CHECKING) {
-      return <></>
+      // whoami keeps retrying in the background while the server is busy
+      return serverBusy ? <ServerBusy /> : <></>
     }
 
     return (

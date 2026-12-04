@@ -31,6 +31,8 @@ export class Login extends Component {
     type: 'password',
     focus: false,
     error: false,
+    // Any other failure, such as a busy server or an unknown username
+    errorText: '',
     loading: false,
     registerLoading: false,
     illustrationStyle: {}
@@ -71,12 +73,15 @@ export class Login extends Component {
     const { userLogin, history } = this.props
 
     if (username && password) {
-      this.setState({ loading: true })
+      this.setState({ loading: true, error: false, errorText: '' })
       userLogin({ username, password }, res => {
         if (res === response.VALID) {
           history.push(url || '/')
         } else if (res === response.INVALID) {
           this.setState({ error: true, loading: false })
+        } else {
+          // Without this the button kept loading forever
+          this.setState({ errorText: res || response.BUSY, loading: false })
         }
       })
     }
@@ -90,6 +95,7 @@ export class Login extends Component {
       type,
       focus,
       error,
+      errorText,
       loading,
       registerLoading,
       illustrationStyle,
@@ -174,6 +180,7 @@ export class Login extends Component {
                         </div>
                       </Form.Field>
                       {error && <div>Invalid credentials provided</div>}
+                      {errorText && <div>{errorText}</div>}
                       <Form.Field>
                         <div styleName='blocks.loginButtons'>
                           <Button
