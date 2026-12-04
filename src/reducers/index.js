@@ -1,6 +1,8 @@
 const initialState = {
   next: '',
   isAuthenticated: 'checking',
+  // True while who_am_i keeps failing because the server is busy
+  serverBusy: false,
   details: {
     profile: {
       loggedIn: false,
@@ -16,6 +18,7 @@ export default (state = initialState, action) => {
       return {
         ...state,
         isAuthenticated: true,
+        serverBusy: false,
         details: {
           loaded: true,
           profile: action.payload
@@ -28,10 +31,20 @@ export default (state = initialState, action) => {
       return {
         ...state,
         isAuthenticated: false,
+        serverBusy: false,
         details: {
           ...state.details,
           loaded: false
         }
+      }
+    }
+
+    // A busy server says nothing about whether the user is logged in, so
+    // leave isAuthenticated as it is
+    case 'SERVER_BUSY': {
+      return {
+        ...state,
+        serverBusy: true
       }
     }
 
